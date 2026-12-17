@@ -1,6 +1,5 @@
 import { useState, useContext } from "react"
 import { useHistory } from 'react-router-dom';
-import { User } from "@phoenixlan/phoenix.js";
 import { Table, TableCell, TableHead, IconContainer, SelectableTableRow, TableRow, TableBody } from "../../components/table";
 import { PageLoading } from "../../components/pageLoading";
 import { CardContainer, DashboardContent, DashboardHeader, DashboardSubtitle, DashboardTitle, InnerContainer, InnerContainerRow, InnerContainerTitle, InputContainer, InputElement, InputLabel, InputSelect, RowBorder, PanelButton } from "../../components/dashboard";
@@ -14,6 +13,7 @@ import { useCurrentEvent } from "../../hooks/events/useCurrentEvent";
 import { useEventTickets } from "../../hooks/tickets/useEventTickets";
 import { useBrand } from "../../contexts/brand";
 import { hasAnyBrandPermission } from "../../utils/roles";
+import { formatPersonaliaName } from "../../utils/user";
 
 const SORTING_METHODS = {
     TICKET_ID: 1,
@@ -25,7 +25,7 @@ const SORTING_METHODS = {
 const SORTING_TYPES = {}
 SORTING_TYPES[SORTING_METHODS.TICKET_ID] = (a, b) => a.ticket_id - b.ticket_id;
 SORTING_TYPES[SORTING_METHODS.TICKET_TYPE] = (a, b) => a.ticket_type.name.localeCompare(b.ticket_type.name);
-SORTING_TYPES[SORTING_METHODS.TICKET_OWNER] = (a, b) => a.owner.firstname.localeCompare(b.owner.firstname);
+SORTING_TYPES[SORTING_METHODS.TICKET_OWNER] = (a, b) => (a.owner.personalia?.firstname ?? "").localeCompare(b.owner.personalia?.firstname ?? "");
 SORTING_TYPES[SORTING_METHODS.TICKED_CHECKED_IN] = (a, b) => b.checked_in - a.checked_in;
 
 export const TicketList = () => {
@@ -54,7 +54,7 @@ export const TicketList = () => {
         const headers = ["ID", "Owner", "Ticket Type"];
         const rows = processedTicketList.map((ticket) => [
             ticket.ticket_id,
-            User.getFullName(ticket.owner),
+            formatPersonaliaName(ticket.owner.personalia),
             ticket.ticket_type.name
         ]);
         const csvContent = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -81,8 +81,8 @@ export const TicketList = () => {
     // Ticket sorting and filtering
     let processedTicketList = tickets
     .filter((ticket) =>
-        ticket.owner.firstname.toLowerCase().includes(search) ||
-        ticket.owner.lastname.toLowerCase().includes(search) ||
+        (ticket.owner.personalia?.firstname ?? "").toLowerCase().includes(search) ||
+        (ticket.owner.personalia?.lastname ?? "").toLowerCase().includes(search) ||
         ticket.ticket_id == search
     )
     .sort(SORTING_TYPES[activeSortingMethod]);
@@ -171,9 +171,9 @@ export const TicketList = () => {
                                             <SelectableTableRow title="Trykk for å åpne" onClick={() => history.push(path(`/ticket/${ticket.ticket_id}`))} key={ticket.ticket_id}>
                                                 <TableCell consolas flex="1" mobileFlex="2">#{ ticket.ticket_id }</TableCell>
                                                 <TableCell flex="2" mobileHide>{ ticket.ticket_type.name }</TableCell>
-                                                <TableCell flex="4" mobileFlex="7">{ User.getFullName(ticket.owner) }</TableCell>
-                                                <TableCell flex="4" mobileHide>{ User.getFullName(ticket.buyer) }</TableCell>
-                                                <TableCell flex="4" mobileHide>{ User.getFullName(ticket.seater) }</TableCell>
+                                                <TableCell flex="4" mobileFlex="7">{ formatPersonaliaName(ticket.owner.personalia) }</TableCell>
+                                                <TableCell flex="4" mobileHide>{ formatPersonaliaName(ticket.buyer.personalia) }</TableCell>
+                                                <TableCell flex="4" mobileHide>{ formatPersonaliaName(ticket.seater.personalia) }</TableCell>
                                                 <TableCell flex="2" mobileFlex="2">{ ticket.seat ? `R${ticket.seat.row.row_number} S${ticket.seat.number}` : "" }</TableCell>
                                                 <TableCell flex="3" mobileHide>{ TimestampToDateTime(ticket.created, "DD_MM_YYYY_HH_MM") }</TableCell>
                                                 <TableCell flex="0 24px" center>

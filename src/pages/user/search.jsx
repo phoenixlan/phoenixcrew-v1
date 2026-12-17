@@ -7,7 +7,7 @@ import { Notice } from "../../components/containers/notice";
 import { PageLoading } from "../../components/pageLoading"
 import { Table, SelectableTableRow, TableCell, TableHead, IconContainer, TableBody, TableRow } from "../../components/table";
 import { useUserSearch } from "../../hooks/useUserSearch";
-import { dateOfBirthToAge } from '../../utils/user';
+import { dateOfBirthToAge, formatPersonaliaName, PERSONALIA_NOT_SET } from '../../utils/user';
 import { DashboardHeader, DashboardContent, DashboardTitle, DashboardSubtitle, InnerContainer, InputCheckbox, SpanLink, InnerContainerRow, InputContainer, InputLabel, InputSelect, InputElement, CardContainer } from "../../components/dashboard";
 
 const SORTING_METHODS = {
@@ -18,10 +18,10 @@ const SORTING_METHODS = {
 }
 
 const SORTING_TYPES = {}
-SORTING_TYPES[SORTING_METHODS.FIRSTNAME] = (a, b) => a.firstname.localeCompare(b.firstname);
+SORTING_TYPES[SORTING_METHODS.FIRSTNAME] = (a, b) => (a.personalia?.firstname ?? "").localeCompare(b.personalia?.firstname ?? "");
 SORTING_TYPES[SORTING_METHODS.USERNAME] = (a, b) => a.username.localeCompare(b.username);
 SORTING_TYPES[SORTING_METHODS.CREATED] = (a, b) => a.created - b.created;
-SORTING_TYPES[SORTING_METHODS.AGE] = (a, b) => dateOfBirthToAge(a.birthdate) - dateOfBirthToAge(b.birthdate);
+SORTING_TYPES[SORTING_METHODS.AGE] = (a, b) => (a.personalia ? dateOfBirthToAge(a.personalia.birthdate) : -1) - (b.personalia ? dateOfBirthToAge(b.personalia.birthdate) : -1);
 
 export const UserSearch = () => {
     const [activeSortingMethod, setActiveSortingMethod] = useState(1);
@@ -106,8 +106,8 @@ export const UserSearch = () => {
                                     return (
                                         <SelectableTableRow onClick={e => {history.push(`/user/${user.uuid}`)}} title="Trykk for å åpne" key={user.uuid}>
                                             <TableCell consolas flex="5" visible={!visibleUUID} mobileHide>{ user.uuid }</TableCell>
-                                            <TableCell flex="3" mobileFlex="3">{ user.firstname + " " + user.lastname }</TableCell>
-                                            <TableCell flex="1" mobileFlex="1">{dateOfBirthToAge(user.birthdate)}</TableCell>
+                                            <TableCell flex="3" mobileFlex="3">{ formatPersonaliaName(user.personalia) }</TableCell>
+                                            <TableCell flex="1" mobileFlex="1">{user.personalia ? dateOfBirthToAge(user.personalia.birthdate) : PERSONALIA_NOT_SET}</TableCell>
                                             <TableCell flex="2" mobileHide>{ user.username }</TableCell>
                                             <TableCell flex="3" mobileHide>{ new Date(user.created*1000).toLocaleString('no-NO', {hour: '2-digit', minute: '2-digit', year: '2-digit', month: '2-digit', day: '2-digit'}) }</TableCell>
                                             <TableCell flex="0 24px" mobileHide><IconContainer><FontAwesomeIcon icon={faArrowRight}/></IconContainer></TableCell>

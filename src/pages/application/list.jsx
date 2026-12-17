@@ -4,6 +4,7 @@ import { useHistory } from 'react-router-dom';
 import { getApplicationsByEvent } from "@phoenixlan/phoenix.js";
 import { useBrand } from "../../contexts/brand";
 import { useEvents } from "../../hooks/events/useEvents";
+import { formatPersonaliaName } from "../../utils/user";
 
 import { Table, SelectableTableRow, TableCell, TableHead, IconContainer, TableRow } from "../../components/table";
 
@@ -31,7 +32,7 @@ const ApplicationTableEntry = ({ application, showProcessedBy, path }) => {
     
     return (
         <SelectableTableRow key={application.uuid} onClick={() => history.push(path(`/application/${application.uuid}`))}>
-            <TableCell flex="4" mobileFlex="3">{application.user.firstname} {application.user.lastname}</TableCell>
+            <TableCell flex="4" mobileFlex="3">{formatPersonaliaName(application.user.personalia)}</TableCell>
             <TableCell flex="3" mobileFlex="2"><ApplicationCrewLabel application_crew_mapping={application.crews[0]} /></TableCell>
             <TableCell flex="3" mobileHide>{application.crews.length > 1 ? (<ApplicationCrewLabel application_crew_mapping={application.crews[1]} />) : (<i>Ingen</i>)}</TableCell>
             <TableCell flex="3" mobileHide>{application.crews.length > 2 ? (<ApplicationCrewLabel application_crew_mapping={application.crews[2]} />) : (<i>Ingen</i>)}</TableCell>
@@ -39,7 +40,7 @@ const ApplicationTableEntry = ({ application, showProcessedBy, path }) => {
             {
                 showProcessedBy ? (
                     <>
-                        <TableCell flex="4" mobileHide>{application.last_processed_by ? `${application.last_processed_by.firstname} ${application.last_processed_by.lastname}` : "Ingen"}</TableCell>
+                        <TableCell flex="4" mobileHide>{application.last_processed_by ? formatPersonaliaName(application.last_processed_by.personalia) : "Ingen"}</TableCell>
                         <TableCell flex="2" mobileHide>{stateToString(application.state)}</TableCell>
                     </>
                     ) : (
@@ -114,7 +115,7 @@ FILTER_TYPES[CATEGORIES.REJECTED] = (application) => application.state === STATE
 FILTER_TYPES[CATEGORIES.HIDDEN] = (application) => application.hidden
 
 const SORT_TYPES = {}
-SORT_TYPES[SORTING_METHODS.SURNAME] = (a, b) => a.user.lastname.localeCompare(b.user.lastname)
+SORT_TYPES[SORTING_METHODS.SURNAME] = (a, b) => (a.user.personalia?.lastname ?? "").localeCompare(b.user.personalia?.lastname ?? "")
 SORT_TYPES[SORTING_METHODS.DATE] = (a, b) => a.created - b.created
 
 export const ListApplications = (props) => {

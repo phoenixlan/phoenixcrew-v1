@@ -3,6 +3,7 @@ import styled from "styled-components";
 
 import { User } from "@phoenixlan/phoenix.js"
 import { InputContainer, InputElement, InputLabel } from "./dashboard";
+import { formatPersonaliaName } from "../utils/user";
 
 const S = {
     Container: styled.span`
@@ -50,7 +51,7 @@ export const UserSearch = ({ onUserSelected, disabled }) => {
 
     const setUser = (user) => {
         console.log("Click")
-        setQuery(`${user.firstname} ${user.lastname}`);
+        setQuery(user.personalia ? formatPersonaliaName(user.personalia) : user.email);
         onUserSelected(user.uuid);
     }
 
@@ -63,7 +64,7 @@ export const UserSearch = ({ onUserSelected, disabled }) => {
                         {
                             users.map(user => (
                                 <S.User key={user.uuid} onMouseDown={() => setUser(user)}>
-                                    <S.UserName>{user.firstname} {user.lastname}</S.UserName>
+                                    <S.UserName>{formatPersonaliaName(user.personalia)}</S.UserName>
                                     <S.UserEmail>{user.email}</S.UserEmail>
                                 </S.User>
                             ))

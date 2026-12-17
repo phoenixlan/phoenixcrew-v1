@@ -1,6 +1,5 @@
 import { useState, useContext } from "react";
 import { useHistory } from 'react-router-dom';
-import { User } from "@phoenixlan/phoenix.js";
 import { CardContainer, DashboardContent, DashboardHeader, DashboardSubtitle, DashboardTitle, DropdownCardContainer, DropdownCardContent, DropdownCardHeader, InnerContainer, InnerContainerRow, InnerContainerTitle, InputContainer, InputLabel, InputSelect, PanelButton, RowBorder } from "../../components/dashboard";
 import { UserSearch } from '../../components/userSearch';
 import { Table, TableCell, TableHead, IconContainer, SelectableTableRow, TableRow, TableBody } from "../../components/table";
@@ -17,6 +16,7 @@ import { useEventTickets } from "../../hooks/tickets/useEventTickets";
 import { useTicketCreateMutation } from "../../hooks/tickets/useTicketCreateMutation";
 import { useBrand } from "../../contexts/brand";
 import { hasAnyBrandPermission } from "../../utils/roles";
+import { formatPersonaliaName } from "../../utils/user";
 
 const commonText = {
     "freeTicket.giveTicketTitle": "Opprett gratis- eller avtalebillett",
@@ -220,9 +220,9 @@ export const FreeTicketManagement = () => {
                                             <SelectableTableRow title="Trykk for å åpne" onClick={() => history.push(path(`/ticket/${ticket.ticket_id}`))}>
                                                 <TableCell consolas flex="1" mobileFlex="2">#{ ticket.ticket_id }</TableCell>
                                                 <TableCell flex="2" mobileFlex="3">{ ticket.ticket_type.name }</TableCell>
-                                                <TableCell flex="4" mobileFlex="7">{ User.getFullName(ticket.owner) }</TableCell>
-                                                <TableCell flex="4" mobileHide>{ User.getFullName(ticket.buyer) }</TableCell>
-                                                <TableCell flex="4" mobileHide>{ User.getFullName(ticket.seater) }</TableCell>
+                                                <TableCell flex="4" mobileFlex="7">{ formatPersonaliaName(ticket.owner.personalia) }</TableCell>
+                                                <TableCell flex="4" mobileHide>{ formatPersonaliaName(ticket.buyer.personalia) }</TableCell>
+                                                <TableCell flex="4" mobileHide>{ formatPersonaliaName(ticket.seater.personalia) }</TableCell>
                                                 <TableCell flex="2" mobileFlex="2">{ ticket.seat ? `R${ticket.seat.row.row_number} S${ticket.seat.number}` : "" }</TableCell>
                                                 <TableCell flex="3" mobileHide>{ TimestampToDateTime(ticket.created, "DD_MM_YYYY_HH_MM") }</TableCell>
                                                 <TableCell flex="0 24px" mobileHide center><IconContainer><FontAwesomeIcon icon={faArrowRight}/></IconContainer></TableCell>

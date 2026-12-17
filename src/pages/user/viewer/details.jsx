@@ -7,9 +7,9 @@ import { CardContainer, CardContainerIcon, CardContainerInnerIcon, CardContainer
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faStar as faStarRegular, faAddressCard, faCalendar, faEnvelope, faUser } from '@fortawesome/free-regular-svg-icons';
-import { faStar as faStarSolid, faCheck, faCode, faFileContract, faMapPin, faMars, faPhone, faPhoneSlash, faPrint, faUserPen, faVenus } from '@fortawesome/free-solid-svg-icons';
+import { faStar as faStarSolid, faCode, faFileContract, faMapPin, faMars, faPhone, faPhoneSlash, faPrint, faUserPen, faVenus } from '@fortawesome/free-solid-svg-icons';
 import { Colors } from '../../../theme';
-import { dateOfBirthToAge } from '../../../utils/user';
+import { dateOfBirthToAge, formatPersonaliaNameReversed, PERSONALIA_NOT_SET } from '../../../utils/user';
 import { AuthenticationContext } from '../../../components/authentication';
 import { useHistory } from 'react-router-dom/cjs/react-router-dom.min';
 import { captureException } from "@sentry/browser";
@@ -39,25 +39,22 @@ export const UserViewerDetails = ({ user }) => {
     const { activeEvents } = useContext(EventBrandsContext);
     const [crewCardEventUuid, setCrewCardEventUuid] = useState("");
 
+    const personalia = user.personalia;
+
     // Function availibility control:
-    let activationStateButtonAvailibility = false;
     let modifyUserStateButtonAvailibility = false;
     let deleteAvatarButtonAvailibility = false;
     let printCrewCardButtonAvailibility = false;
 
-    let activationStateAccess = false;
     let membershipStateAccess = false;
 
     const [ membershipState, setMembershipState ] = useState(null);
-    const [ activationState, setActivationState ] = useState(null);
-    
+
     const [ loading, setLoading ] = useState(true);
     const [ error, setError ] = useState(null);
 
     // Check if user has "admin" role and make the following functions available:
     if (isGlobalAdmin(authContext.roles)) {
-        activationStateButtonAvailibility = true;
-        activationStateAccess = true;
         modifyUserStateButtonAvailibility = true;
         membershipStateAccess = true;
     }
@@ -65,7 +62,8 @@ export const UserViewerDetails = ({ user }) => {
     // Check if user has "hr_admin" role and make the following functions available:
     // Avatar button availability logic, check if the user is him/herself or is admin or hr_admin, and check if the user has an avatar to make the button available:
     if (user.avatar_uuid) {
-        printCrewCardButtonAvailibility = true;
+        // The crew card needs the user's name and age, so personalia is required
+        printCrewCardButtonAvailibility = !!personalia;
         if(isGlobalAdmin(authContext.roles) || authContext.authUser.uuid === user.uuid) {
             deleteAvatarButtonAvailibility = true;
         }
@@ -76,11 +74,9 @@ export const UserViewerDetails = ({ user }) => {
 
         // Try to get user information and set the information as states which can be used later or throw an error.
         try {
-            const [ activationState, membershipState ] = await Promise.all([
-                activationStateAccess ? User.getUserActivationState(user.uuid) : null,
+            const [ membershipState ] = await Promise.all([
                 membershipStateAccess ? User.getUserMembershipStatus(user.uuid) : null
             ])
-            setActivationState(activationState);
             setMembershipState(membershipState);
         } catch(e) {
             setError(e);
@@ -90,20 +86,6 @@ export const UserViewerDetails = ({ user }) => {
 
         // Logic finished, show the user details page:
         setLoading(false);
-    }
-
-    // Function to activate the user
-    const activateUser = async () => {
-        if(window.confirm("Er du sikker på at du vil aktivere denne brukeren?")) {
-            try { 
-                await User.activateUser(user.uuid);
-                reload();
-            } catch(e) {
-                setError(e);
-                captureException(e);
-                console.error("An error occured while attempting to update the user.\n" + e);
-            }
-        }
     }
 
     // Function to delete the user's avatar
@@ -128,7 +110,7 @@ export const UserViewerDetails = ({ user }) => {
 
         const link = document.createElement('a');
         link.href = href;
-        link.setAttribute('download', `card-${user.firstname}-${user.uuid}.png`); //or any other extension
+        link.setAttribute('download', personalia ? `card-${personalia.firstname}-${user.uuid}.png` : `card-${user.uuid}.png`); //or any other extension
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -147,7 +129,6 @@ export const UserViewerDetails = ({ user }) => {
             <InnerContainer rowgap>
                 <InnerContainerRow>
                     <PanelButton onClick={modifyUserStateButtonAvailibility ? () => history.push("/user/" + user.uuid + "/edit") : null} disabled={!modifyUserStateButtonAvailibility} icon={faUserPen}>Rediger personalia</PanelButton>
-                    {activationStateAccess ? <PanelButton onClick={activationStateButtonAvailibility ? () => activateUser() : null} disabled={(activationState || !activationStateButtonAvailibility)} icon={faCheck}>{activationState !== null ? (activationState ? "Konto aktivert" : "Aktiver konto") : "Aktiver konto"}</PanelButton> : null}
                     <InputSelect value={crewCardEventUuid} onChange={event => setCrewCardEventUuid(event.target.value)}>
                         <option value="">Velg aktivt arrangement</option>
                         {activeEvents.filter(({ event }) => user.position_mappings.some(mapping => !mapping.event_uuid || mapping.event_uuid === event.uuid)).map(({ brand, event }) => (
@@ -206,7 +187,7 @@ export const UserViewerDetails = ({ user }) => {
                                     </CardContainerIcon>
                                     <CardContainerText>
                                     <InputLabel small>Etternavn, fornavn</InputLabel>
-                                        <CardContainerInnerText>{user.lastname}, {user.firstname}</CardContainerInnerText>
+                                        <CardContainerInnerText>{formatPersonaliaNameReversed(personalia)}</CardContainerInnerText>
                                     </CardContainerText>
                                 </CardContainer>
                             </InnerContainerRow>
@@ -231,18 +212,18 @@ export const UserViewerDetails = ({ user }) => {
                                     </CardContainerIcon>
                                     <CardContainerText>
                                     <InputLabel small>Telefon</InputLabel>
-                                        <CardContainerInnerText title={"Telefon: " + user.phone}><a href={"tel:" + user.phone}>{user.phone}</a></CardContainerInnerText>
+                                        {personalia ? <CardContainerInnerText title={"Telefon: " + personalia.phone}><a href={"tel:" + personalia.phone}>{personalia.phone}</a></CardContainerInnerText> : <CardContainerInnerText>{PERSONALIA_NOT_SET}</CardContainerInnerText>}
                                     </CardContainerText>
                                 </CardContainer>
                                 <CardContainer>
                                     <CardContainerIcon>
                                         <CardContainerInnerIcon>
-                                            <FontAwesomeIcon icon={user.guardian_phone ? faPhone : faPhoneSlash} />
+                                            <FontAwesomeIcon icon={personalia?.guardian_phone ? faPhone : faPhoneSlash} />
                                         </CardContainerInnerIcon>
                                     </CardContainerIcon>
                                     <CardContainerText>
                                     <InputLabel small>Foresattes telefon</InputLabel>
-                                        <CardContainerInnerText>{user.guardian_phone ? <a href={"tel:" + user.guardian_phone}>{user.guardian_phone}</a> : "Ikke satt"}</CardContainerInnerText>
+                                        <CardContainerInnerText>{personalia?.guardian_phone ? <a href={"tel:" + personalia.guardian_phone}>{personalia.guardian_phone}</a> : PERSONALIA_NOT_SET}</CardContainerInnerText>
                                     </CardContainerText>
                                 </CardContainer>
                             </InnerContainerRow>
@@ -256,18 +237,18 @@ export const UserViewerDetails = ({ user }) => {
                                     </CardContainerIcon>
                                     <CardContainerText>
                                     <InputLabel small>Fødselsdato</InputLabel>
-                                        <CardContainerInnerText>{new Date(user.birthdate).toLocaleDateString('no', {year: 'numeric', month: 'long', day: 'numeric'})}, {dateOfBirthToAge(user.birthdate)} år</CardContainerInnerText>
+                                        <CardContainerInnerText>{personalia ? <>{new Date(personalia.birthdate).toLocaleDateString('no', {year: 'numeric', month: 'long', day: 'numeric'})}, {dateOfBirthToAge(personalia.birthdate)} år</> : PERSONALIA_NOT_SET}</CardContainerInnerText>
                                     </CardContainerText>
                                 </CardContainer>
                                 <CardContainer>
                                     <CardContainerIcon>
                                         <CardContainerInnerIcon>
-                                            <FontAwesomeIcon icon={user.gender === "Gender.male" ? faMars : faVenus} />
+                                            <FontAwesomeIcon icon={personalia ? (personalia.gender === "male" ? faMars : faVenus) : faUser} />
                                         </CardContainerInnerIcon>
                                     </CardContainerIcon>
                                     <CardContainerText>
                                     <InputLabel small>Kjønn</InputLabel>
-                                        <CardContainerInnerText>{user.gender === "Gender.male" ? "Mann" : "Kvinne"}</CardContainerInnerText>
+                                        <CardContainerInnerText>{personalia ? (personalia.gender === "male" ? "Mann" : "Kvinne") : PERSONALIA_NOT_SET}</CardContainerInnerText>
                                     </CardContainerText>
                                 </CardContainer>
                                 <CardContainer mobileHide />

@@ -6,7 +6,7 @@ import { BASE_URL } from "../"
 import { Avatar } from "./avatar";
 import { getEvent, Crew } from "@phoenixlan/phoenix.js";
 
-import { dateOfBirthToAge, position_mapping_to_string } from '../utils/user';
+import { dateOfBirthToAge, formatPersonaliaName, PERSONALIA_NOT_SET, position_mapping_to_string } from '../utils/user';
 
 import { PageLoading } from './pageLoading';
 import { Link } from 'react-router-dom';
@@ -49,7 +49,8 @@ export const UserCard = ({ user }) => {
     if(loading) {
         return (<PageLoading />)
     } else {
-        const age = dateOfBirthToAge(user.birthdate);
+        const personalia = user.personalia;
+        const age = personalia ? dateOfBirthToAge(personalia.birthdate) : null;
         return (
             <S.Container>
                 <S.AvatarPart>
@@ -57,15 +58,15 @@ export const UserCard = ({ user }) => {
                     </Avatar>
                 </S.AvatarPart>
                 <S.TextPart>
-                    <h1>{user.firstname} {user.lastname}</h1>
-                    <p>Født: {user.birthdate} ({age} år) { currentEvent !== null ?  
-                        (currentEvent.age_limit_inclusive !== -1 && currentEvent.age_limit_inclusive < age) 
-                        ? (<b>For gammel!</b>) 
+                    <h1>{formatPersonaliaName(personalia)}</h1>
+                    <p>Født: {personalia ? <>{personalia.birthdate} ({age} år) { currentEvent !== null ?
+                        (currentEvent.age_limit_inclusive !== -1 && currentEvent.age_limit_inclusive < age)
+                        ? (<b>For gammel!</b>)
                         : null
-                    : (<i>...</i>) }</p>
-                    <p>Kjønn: {user.gender === "Gender.male" ? "Mann" : "Kvinne"}</p>
+                    : (<i>...</i>) }</> : PERSONALIA_NOT_SET}</p>
+                    <p>Kjønn: {personalia ? (personalia.gender === "male" ? "Mann" : "Kvinne") : PERSONALIA_NOT_SET}</p>
                     <p>Dato registrert: {new Date(user.created*1000).toLocaleString()}</p>
-                    <p>Telefonnummer: {user.phone}</p>
+                    <p>Telefonnummer: {personalia?.phone ?? PERSONALIA_NOT_SET}</p>
                     <p>E-post addresse: {user.email}</p>
                     <h2>Nåværende stillinger</h2>
                     <ul>

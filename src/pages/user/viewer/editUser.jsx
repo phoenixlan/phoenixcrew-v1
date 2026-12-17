@@ -7,6 +7,8 @@ import { useHistory, useParams } from 'react-router-dom/cjs/react-router-dom.min
 import { useForm } from 'react-hook-form';
 import { captureException } from "@sentry/browser";
 import { Notice } from '../../../components/containers/notice';
+import { useUserPersonaliaUpsertMutation } from '../../../hooks/useUserPersonaliaUpsertMutation';
+import { formatPersonaliaName } from '../../../utils/user';
 
 export const EditUser = () => {
 
@@ -21,6 +23,7 @@ export const EditUser = () => {
     const [ firstname, setFirstname ] = useState(null);
     const [ lastname, setLastname ]	= useState(null);
     const [ email, setEmail ] = useState(null);
+    const [ phone, setPhone ] = useState(null);
     const [ guardianPhone, setGuardianPhone ] = useState(null);
     const [ birthdate, setBirthdate ] = useState(null);
     const [ gender, setGender ]	= useState(null);
@@ -32,9 +35,35 @@ export const EditUser = () => {
     // Loading state
     const [ loading, setLoading ] = useState(true);
 
+    const upsertPersonaliaMutation = useUserPersonaliaUpsertMutation(uuid);
+
     const onSubmit = async (data) => {
-        try { 
-            await User.modifyUser(data.uuid, data);
+        try {
+            if(email !== user.email) {
+                await User.modifyUser(data.uuid, { email });
+            }
+
+            // Personalia is stored separately from the user, and may not exist (e.g. deleted due to GDPR).
+            // Only upsert it if something changed, so an e-mail-only edit works for users without personalia.
+            const personalia = user.personalia;
+            const personaliaChanged =
+                (firstname ?? "") !== (personalia?.firstname ?? "") ||
+                (lastname ?? "") !== (personalia?.lastname ?? "") ||
+                (phone ?? "") !== (personalia?.phone ?? "") ||
+                (guardianPhone ?? "") !== (personalia?.guardian_phone ?? "") ||
+                (birthdate ?? "") !== (personalia?.birthdate ?? "") ||
+                (gender ?? "") !== (personalia?.gender ?? "");
+
+            if(personaliaChanged) {
+                await upsertPersonaliaMutation.mutateAsync({
+                    firstname: firstname ?? "",
+                    surname: lastname ?? "",
+                    dateOfBirth: birthdate ?? "",
+                    gender: gender ?? "",
+                    phone: phone ?? "",
+                    guardianPhone: guardianPhone ?? ""
+                });
+            }
             await reload();
             setUpdateSuccess(true);
             setError(false);
@@ -56,12 +85,13 @@ export const EditUser = () => {
         try {
             user = await User.getUser(uuid);
 
-            setFirstname(user.firstname);
-            setLastname(user.lastname);
+            setFirstname(user.personalia?.firstname ?? null);
+            setLastname(user.personalia?.lastname ?? null);
             setEmail(user.email);
-            setGuardianPhone(user.guardian_phone);
-            setBirthdate(user.birthdate)
-            setGender(user.gender);
+            setPhone(user.personalia?.phone ?? null);
+            setGuardianPhone(user.personalia?.guardian_phone ?? null);
+            setBirthdate(user.personalia?.birthdate ?? null)
+            setGender(user.personalia?.gender ?? null);
         } catch(e) {
             setError(e);
             captureException(e);
@@ -92,7 +122,7 @@ export const EditUser = () => {
                         Rediger grunnleggende informasjon
                     </DashboardTitle>
                     <DashboardSubtitle>
-                        {user.firstname} {user.lastname}
+                        {formatPersonaliaName(user.personalia)}
                     </DashboardSubtitle>
                 </DashboardHeader>
 
@@ -138,6 +168,12 @@ export const EditUser = () => {
                                     <InnerContainerRow nowrap mobileNoGap>
                                         <CardContainer>
                                             <InputContainer column extramargin>
+                                                <InputLabel small>Telefon</InputLabel>
+                                                <InputElement {...register("phone")} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                                            </InputContainer>
+                                        </CardContainer>
+                                        <CardContainer>
+                                            <InputContainer column extramargin>
                                                 <InputLabel small>Foresattes telefon</InputLabel>
                                                 <InputElement {...register("guardian_phone")} type="tel" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} />
                                             </InputContainer>
@@ -154,7 +190,7 @@ export const EditUser = () => {
                                         <CardContainer>
                                             <InputContainer column extramargin>
                                                 <InputLabel small>Kjønn</InputLabel>
-                                                <InputSelect {...register("gender")} value={gender === "Gender.male" ? "male" : undefined || gender === "Gender.female" ? "female" : undefined} onChange={(e) => setGender(e.target.value)}>
+                                                <InputSelect {...register("gender")} value={gender ?? ""} onChange={(e) => setGender(e.target.value)}>
                                                     <option value="" disabled></option>
                                                     <option value="male">Mann</option>
                                                     <option value="female">Kvinne</option>

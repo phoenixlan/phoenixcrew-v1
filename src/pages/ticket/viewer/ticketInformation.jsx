@@ -17,6 +17,7 @@ import { TimestampToDateTime } from "../../../components/timestampToDateTime";
 import { useTicketCheckinMutation } from "../../../hooks/useTicketCheckinMutation";
 import { useBrand } from "../../../contexts/brand";
 import { hasAnyBrandPermission } from "../../../utils/roles";
+import { formatPersonaliaNameReversed } from "../../../utils/user";
 
 
 export const TicketInformation = ({data}) => {
@@ -171,7 +172,7 @@ export const TicketInformation = ({data}) => {
                                         </CardContainerIcon>
                                         <CardContainerText>
                                         <InputLabel small>Eier</InputLabel>
-                                            <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${data.ticket.owner.uuid}`)}>{data.ticket.owner.lastname}, {data.ticket.owner.firstname}</SpanLink></CardContainerInnerText>
+                                            <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${data.ticket.owner.uuid}`)}>{formatPersonaliaNameReversed(data.ticket.owner.personalia)}</SpanLink></CardContainerInnerText>
                                         </CardContainerText>
                                     </CardContainer>
 
@@ -183,7 +184,7 @@ export const TicketInformation = ({data}) => {
                                         </CardContainerIcon>
                                         <CardContainerText>
                                         <InputLabel small>Kjøper</InputLabel>
-                                            <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${data.ticket.buyer.uuid}`)}>{data.ticket.buyer.lastname}, {data.ticket.buyer.firstname}</SpanLink></CardContainerInnerText>
+                                            <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${data.ticket.buyer.uuid}`)}>{formatPersonaliaNameReversed(data.ticket.buyer.personalia)}</SpanLink></CardContainerInnerText>
                                         </CardContainerText>
                                     </CardContainer>
 
@@ -195,7 +196,7 @@ export const TicketInformation = ({data}) => {
                                         </CardContainerIcon>
                                         <CardContainerText>
                                         <InputLabel small>Seater</InputLabel>
-                                            <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${data.ticket.seater.uuid}`)}>{data.ticket.seater.lastname}, {data.ticket.seater.firstname}</SpanLink></CardContainerInnerText>
+                                            <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${data.ticket.seater.uuid}`)}>{formatPersonaliaNameReversed(data.ticket.seater.personalia)}</SpanLink></CardContainerInnerText>
                                         </CardContainerText>
                                     </CardContainer>
                                 </InnerContainer>

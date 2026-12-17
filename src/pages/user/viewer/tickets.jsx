@@ -5,6 +5,7 @@ import { Table, TableCell, TableHead, SelectableTableRow, Row, IconContainer, Ta
 import { PageLoading } from '../../../components/pageLoading';
 import { InnerContainer, InnerContainerTitle, InnerContainerTitleS } from '../../../components/dashboard';
 import { EventBrandsContext } from '../../../contexts/eventBrands';
+import { formatPersonaliaName } from '../../../utils/user';
 
 export const UserViewerTickets = ({ user }) => {
     const { activeEvents } = useContext(EventBrandsContext);
@@ -63,8 +64,8 @@ export const UserViewerTickets = ({ user }) => {
                                         <TableCell mobileFlex="1" consolas flex="1">#{ ticket.ticket_id }</TableCell>
                                         <TableCell mobileFlex="3" flex="4">{ticket.event.name}</TableCell>
                                         <TableCell mobileHide flex="3">{ticket.ticket_type.name}</TableCell>
-                                        <TableCell mobileFlex="3" flex="3">{ticket.owner.firstname} {ticket.owner.lastname}</TableCell>
-                                        <TableCell mobileHide flex="3">{ticket.seater.firstname} {ticket.seater.lastname}</TableCell>
+                                        <TableCell mobileFlex="3" flex="3">{formatPersonaliaName(ticket.owner.personalia)}</TableCell>
+                                        <TableCell mobileHide flex="3">{formatPersonaliaName(ticket.seater.personalia)}</TableCell>
                                         <TableCell mobileHide flex="1">{ticket.seat ? `R${ticket.seat.row.row_number} S${ticket.seat.number}` : "Ikke seatet"}</TableCell>
                                     </SelectableTableRow>
                                 ))
@@ -93,8 +94,8 @@ export const UserViewerTickets = ({ user }) => {
                                         <TableCell mobileFlex="1" consolas flex="1">#{ ticket.ticket_id }</TableCell>
                                         <TableCell mobileFlex="3" flex="4">{ticket.event.name}</TableCell>
                                         <TableCell mobileHide flex="3">{ticket.ticket_type.name}</TableCell>
-                                        <TableCell mobileFlex="3" flex="3">{ticket.buyer.firstname} {ticket.buyer.lastname}</TableCell>
-                                        <TableCell mobileHide flex="3">{ticket.seater.firstname} {ticket.seater.lastname}</TableCell>
+                                        <TableCell mobileFlex="3" flex="3">{formatPersonaliaName(ticket.buyer.personalia)}</TableCell>
+                                        <TableCell mobileHide flex="3">{formatPersonaliaName(ticket.seater.personalia)}</TableCell>
                                         <TableCell mobileHide flex="1">{ticket.seat ? `R${ticket.seat.row.row_number} S${ticket.seat.number}` : "Ikke seatet"}</TableCell>
                                     </SelectableTableRow>
                                 ))

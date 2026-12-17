@@ -9,6 +9,7 @@ import { InnerContainer} from "../../../components/dashboard";
 import { getEventCrewCard } from "@phoenixlan/phoenix.js";
 import { useBrand } from "../../../contexts/brand";
 import { SelectableTableRow, TableCell, Table, TableBody, IconContainer } from '../../../components/table';
+import { formatPersonaliaName } from '../../../utils/user';
 
 export const CrewViewCrewCard = ({ crew }) => {
     const { currentEvent } = useBrand();
@@ -28,7 +29,7 @@ export const CrewViewCrewCard = ({ crew }) => {
 
             const link = document.createElement('a');
             link.href = href;
-            link.setAttribute('download', `card-${user.firstname}-${user.uuid}.png`); //or any other extension
+            link.setAttribute('download', user.personalia ? `card-${user.personalia.firstname}-${user.uuid}.png` : `card-${user.uuid}.png`); //or any other extension
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -71,7 +72,7 @@ export const CrewViewCrewCard = ({ crew }) => {
                                     title="Trykk for å printe" 
                                     key={user.uuid}
                                 >
-                                    <TableCell>{ user.firstname } { user.lastname }</TableCell>
+                                    <TableCell>{ formatPersonaliaName(user.personalia) }</TableCell>
                                     <TableCell flex="0 24px" mobileHide><IconContainer><FontAwesomeIcon icon={faPrint}/></IconContainer></TableCell>
                                 </SelectableTableRow>
                             ))

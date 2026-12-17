@@ -1,6 +1,7 @@
 import React from "react";
 import styled from 'styled-components';
 import { useHistory } from 'react-router-dom';
+import { formatPersonaliaName } from '../utils/user';
 
 const S = {
     UserCard: styled.div`
@@ -35,7 +36,7 @@ export const SimpleUserCard = ({ user, children, avatarSize }) => {
     return (
         <S.UserCard key={user.uuid}>
             <S.Avatar size={avatarSize} src={user.avatar_urls.sd} onClick={() => history.push(`/user/${user.uuid}`)}/>
-            <p><b>{user.firstname} {user.lastname}</b></p>
+            <p><b>{formatPersonaliaName(user.personalia)}</b></p>
             {
                 children
             }

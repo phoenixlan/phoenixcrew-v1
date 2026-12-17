@@ -12,6 +12,7 @@ import { UserViewerMembershipPersonalia } from './membership_personalia';
 import { UserPositions, UserViewerPositions } from './positions';
 import { Notice } from '../../../components/containers/notice';
 import { UserViewerApplications } from './applications';
+import { formatPersonaliaNameReversed } from '../../../utils/user';
 
 const TABS = {
     USER_DETAILS: 1,
@@ -83,7 +84,7 @@ export const ViewUser = (props) => {
                         Bruker
                     </DashboardTitle>
                     <DashboardSubtitle>
-                        {user.lastname}, {user.firstname}
+                        {formatPersonaliaNameReversed(user.personalia)}
                     </DashboardSubtitle>
                 </DashboardHeader>
 

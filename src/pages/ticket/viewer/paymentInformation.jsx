@@ -12,6 +12,7 @@ import { usePayment } from "../../../hooks/usePayment";
 import { useUser } from "../../../hooks/useUser";
 import { useBrand } from "../../../contexts/brand";
 import { getStateIcon, paymentStateLabel } from "../../../utils/payment";
+import { formatPersonaliaNameReversed } from "../../../utils/user";
 
 export const PaymentInformation = ({data}) => {
     const { path } = useBrand();
@@ -131,7 +132,7 @@ export const PaymentInformation = ({data}) => {
                     </CardContainerIcon>
                     <CardContainerText>
                         <InputLabel small>Betaler</InputLabel>
-                        <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${paymentUser.uuid}`)}>{paymentUser.lastname}, {paymentUser.firstname}</SpanLink></CardContainerInnerText>
+                        <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${paymentUser.uuid}`)}>{formatPersonaliaNameReversed(paymentUser.personalia)}</SpanLink></CardContainerInnerText>
                     </CardContainerText>
                 </CardContainer>
             )}
