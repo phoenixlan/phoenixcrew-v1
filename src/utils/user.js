@@ -1,3 +1,13 @@
+export const PERSONALIA_NOT_SET = "Ikke satt";
+
+export const formatPersonaliaName = (personalia) => {
+    return personalia ? `${personalia.firstname} ${personalia.lastname}` : PERSONALIA_NOT_SET;
+}
+
+export const formatPersonaliaNameReversed = (personalia) => {
+    return personalia ? `${personalia.lastname}, ${personalia.firstname}` : PERSONALIA_NOT_SET;
+}
+
 export const dateOfBirthToAge = (dob) => {
     const birthdateComponents = dob.split("-")
 

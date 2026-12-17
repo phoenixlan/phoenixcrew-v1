@@ -3,7 +3,7 @@ import { useState, useEffect, useContext } from "react"
 import { useHistory } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faArrowRight, faDownload }  from '@fortawesome/free-solid-svg-icons'
-import { dateOfBirthToAge } from "../../utils/user";
+import { dateOfBirthToAge, formatPersonaliaName, PERSONALIA_NOT_SET } from "../../utils/user";
 import { Table, SelectableTableRow, TableCell, TableHead, IconContainer, TableRow, TableBody } from "../../components/table";
 import { PageLoading } from "../../components/pageLoading";
 import { InnerContainerRow, InputLabel, InputSelect, DashboardContent, DashboardHeader, DashboardSubtitle, DashboardTitle, InnerContainer, InputCheckbox, InnerContainerTitle, RowBorder, DropdownCardHeader, DropdownCardContent, DropdownCardContainer, PanelButton, CardContainer, SpanLink } from "../../components/dashboard";
@@ -71,8 +71,10 @@ export const MembershipList = () => {
 
     const makeCsvFromUsers = (csvUsers) => {
         const csv = csvUsers.map(user => {
-            const birthdate = new Date(user.birthdate).toLocaleString('no-NO', {year: 'numeric', month: '2-digit', day: '2-digit'})
-            return `${user.firstname} ${user.lastname},${dateOfBirthToAge(user.birthdate)},${birthdate},${user.address},${user.postal_code}`
+            const personalia = user.user_personalia;
+            const birthdate = personalia ? new Date(personalia.birthdate).toLocaleString('no-NO', {year: 'numeric', month: '2-digit', day: '2-digit'}) : PERSONALIA_NOT_SET
+            const age = personalia ? dateOfBirthToAge(personalia.birthdate) : PERSONALIA_NOT_SET
+            return `${formatPersonaliaName(personalia)},${age},${birthdate},${user.membership_personalia?.address ?? PERSONALIA_NOT_SET},${user.membership_personalia?.postal_code ?? PERSONALIA_NOT_SET}`
         }).join("\n")
         const header = "Navn,Alder,Fødselsdag,Addresse,Postnummer\n"
         downloadTextFile(`lan-medlemmer-${currentEvent.name.replace(" ", "-")}.csv`, header+csv);
@@ -166,12 +168,12 @@ export const MembershipList = () => {
                                     users.map((user) => (
                                         <SelectableTableRow onClick={e => {history.push(`/user/${user.uuid}`)}}>
                                             <TableCell flex="10" mobileHide consolas visible={!visibleUUID}>{user.uuid}</TableCell>
-                                            <TableCell flex="6" mobileFlex="3">{user.firstname} {user.lastname}</TableCell>
-                                            <TableCell flex="2" mobileFlex="1">{dateOfBirthToAge(user.birthdate)}</TableCell>
-                                            <TableCell flex="4" mobileHide>{ new Date(user.birthdate).toLocaleString('no-NO', {year: 'numeric', month: '2-digit', day: '2-digit'}) }</TableCell>
-                                            <TableCell flex="4" mobileHide>{user.phone}</TableCell>
-                                            <TableCell flex="5" mobileHide>{user.address}</TableCell>
-                                            <TableCell flex="2" mobileHide>{user.postal_code}</TableCell>
+                                            <TableCell flex="6" mobileFlex="3">{formatPersonaliaName(user.user_personalia)}</TableCell>
+                                            <TableCell flex="2" mobileFlex="1">{user.user_personalia ? dateOfBirthToAge(user.user_personalia.birthdate) : PERSONALIA_NOT_SET}</TableCell>
+                                            <TableCell flex="4" mobileHide>{ user.user_personalia ? new Date(user.user_personalia.birthdate).toLocaleString('no-NO', {year: 'numeric', month: '2-digit', day: '2-digit'}) : PERSONALIA_NOT_SET }</TableCell>
+                                            <TableCell flex="4" mobileHide>{user.user_personalia?.phone ?? PERSONALIA_NOT_SET}</TableCell>
+                                            <TableCell flex="5" mobileHide>{user.membership_personalia?.address ?? PERSONALIA_NOT_SET}</TableCell>
+                                            <TableCell flex="2" mobileHide>{user.membership_personalia?.postal_code ?? PERSONALIA_NOT_SET}</TableCell>
                                             <TableCell center flex="0 24px" mobileHide><IconContainer><FontAwesomeIcon icon={faArrowRight}/></IconContainer></TableCell>
                                         </SelectableTableRow>
                                     ))

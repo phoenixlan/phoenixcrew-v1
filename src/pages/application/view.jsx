@@ -13,6 +13,7 @@ import { UserCard } from "../../components/userCard"
 import { Button } from "../../components/button"
 
 import { Theme } from "../../theme";
+import { formatPersonaliaName } from "../../utils/user";
 
 const S = {
     ButtonContainer: styled.div`
@@ -151,8 +152,8 @@ export const ViewApplication = (props) => {
                                     <InnerContainer>
                                         <InnerContainerTitle>Svar: {application.state === "ApplicationState.accepted" ? "Godkjent" : "Avslått"}</InnerContainerTitle>
                                         <p>Behandlet av: <b>{
-                                        application.last_processed_by ? 
-                                            `${application.last_processed_by.firstname} ${application.last_processed_by.lastname}` : 
+                                        application.last_processed_by ?
+                                            formatPersonaliaName(application.last_processed_by.personalia) :
                                             "Ingen"
                                         }</b></p>
                                         <i>{application.answer}</i>

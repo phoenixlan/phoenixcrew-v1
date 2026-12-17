@@ -12,6 +12,7 @@ import { Link, useHistory } from 'react-router-dom';
 import { mobileContext } from './mobileNavigation';
 import { EventBrandsContext } from '../contexts/eventBrands';
 import { hasAnyBrandPermission, isGlobalAdmin } from '../utils/roles';
+import { formatPersonaliaName } from '../utils/user';
 
 export const CategoryContext = React.createContext({});
 
@@ -540,7 +541,7 @@ export const Sidebar = () => {
                         <S.AccountImage user={auth.authUser} />
                     </S.AccountImageContainer>
                     <S.AccountInformation>
-                        <S.AccountName>{auth.authUser.firstname} {auth.authUser.lastname}</S.AccountName>
+                        <S.AccountName>{formatPersonaliaName(auth.authUser.personalia)}</S.AccountName>
                         <S.AccountRole>{getFittingPosition(auth.authUser.position_mappings)}</S.AccountRole>
                     </S.AccountInformation>
                 </S.AccountLink>

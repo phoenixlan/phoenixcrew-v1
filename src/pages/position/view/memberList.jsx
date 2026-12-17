@@ -14,6 +14,7 @@ import { PageLoading } from "../../../components/pageLoading";
 import { Notice } from "../../../components/containers/notice";
 import { useBrand } from "../../../contexts/brand";
 import { useEvents } from "../../../hooks/events/useEvents";
+import { formatPersonaliaName } from "../../../utils/user";
 
 const messages = {
     "position.addUserTitle": "Legg til bruker",
@@ -182,7 +183,7 @@ export const PositionMemberList = ({ position, refresh }) => {
                                                         <TableCell flex="0 1px" mobileHide fillGray />
                                                         <TableCell mobileHide consolas flex="3" visible={!visibleUUID}>{ user.uuid }</TableCell>
                                                         <TableCell mobileHide flex="2">{ user.username }</TableCell>
-                                                        <TableCell mobileFlex="3" flex="4">{ user.firstname + ", " + user.lastname}</TableCell>
+                                                        <TableCell mobileFlex="3" flex="4">{ formatPersonaliaName(user.personalia) }</TableCell>
                                                         <TableCell mobileHide flex="0 24px"><IconContainer><FontAwesomeIcon icon={faArrowRight}/></IconContainer></TableCell>
                                                     </SelectableTableRow>
                                                 )

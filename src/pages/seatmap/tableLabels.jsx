@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { Seatmap } from '@phoenixlan/phoenix.js';
 
 import Logo from "../../assets/logo.svg"
+import { formatPersonaliaName } from "../../utils/user";
 
 const S = {
     PrintWrapper:  styled.div`
@@ -56,7 +57,7 @@ export const TableLabels = React.forwardRef(({uuid, eventUuid}, ref) => {
                             <S.LogoHackInner />
                             <S.Logo src={Logo} />
                         </S.LogoHack>
-                        { seat.owner ? `${seat.owner.firstname} ${seat.owner.lastname}` : (<b>Ledig plass!</b>) }
+                        { seat.owner ? formatPersonaliaName(seat.owner.personalia) : (<b>Ledig plass!</b>) }
                     </S.Name>
                     <S.SeatTitle>R{row.row_number} S{seat.number}
                     </S.SeatTitle>

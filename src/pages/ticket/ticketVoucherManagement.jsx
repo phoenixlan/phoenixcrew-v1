@@ -17,6 +17,7 @@ import { useTicketVouchers } from "../../hooks/tickets/useTicketVouchers";
 import { useTicketVoucherCreateMutation } from "../../hooks/tickets/useTicketVoucherCreateMutation";
 import { useBrand } from "../../contexts/brand";
 import { hasAnyBrandPermission } from "../../utils/roles";
+import { formatPersonaliaName } from "../../utils/user";
 
 const commonText = {
     "voucherManagement.giveVoucherTitle": "Opprett gavekort",
@@ -234,7 +235,7 @@ export const TicketVoucherManagement = () => {
                                         return (
                                             <TableRow key={voucher.uuid} active={voucher.is_expired}>
                                                 <TableCell consolas flex="6" mobileHide visible={!visibleUUID}>{ voucher.uuid }</TableCell>
-                                                <TableCell flex="3" mobileFlex="4">{ voucher.recipient_user.firstname + " " + voucher.recipient_user.lastname }</TableCell>
+                                                <TableCell flex="3" mobileFlex="4">{ formatPersonaliaName(voucher.recipient_user.personalia) }</TableCell>
                                                 <TableCell flex="2" mobileHide>{ voucher.ticket_type.name }</TableCell>
                                                 <TableCell flex="3" mobileHide>{ voucher.last_use_event.name } ({ TimestampToDateTime(voucher.last_use_event.start_time, "DD_MM_YYYY")})</TableCell>
                                                 <TableCell flex="2" mobileHide>{ TimestampToDateTime(voucher.created, "DD_MM_YYYY_HH_MM_SS") }</TableCell>

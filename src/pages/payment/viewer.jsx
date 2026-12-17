@@ -14,6 +14,7 @@ import { usePayment } from "../../hooks/usePayment";
 import { useUser } from "../../hooks/useUser";
 import { useRefundPaymentMutation } from "../../hooks/useRefundPaymentMutation";
 import { getStateIcon, getTicketRefundBlocker, isRefundable, paymentStateLabel } from "../../utils/payment";
+import { formatPersonaliaName, formatPersonaliaNameReversed } from "../../utils/user";
 
 export const ViewPayment = () => {
     const { uuid } = useParams();
@@ -158,7 +159,7 @@ export const ViewPayment = () => {
                             </CardContainerIcon>
                             <CardContainerText>
                                 <InputLabel small>Betaler</InputLabel>
-                                <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${paymentUser.uuid}`)}>{paymentUser.lastname}, {paymentUser.firstname}</SpanLink></CardContainerInnerText>
+                                <CardContainerInnerText><SpanLink onClick={() => history.push(`/user/${paymentUser.uuid}`)}>{formatPersonaliaNameReversed(paymentUser.personalia)}</SpanLink></CardContainerInnerText>
                             </CardContainerText>
                         </CardContainer>
                     )}
@@ -197,7 +198,7 @@ export const ViewPayment = () => {
                                         <TableCell consolas flex="1"><SpanLink onClick={() => history.push(`/brand/${ticket.event.event_brand_uuid}/ticket/${ticket.ticket_id}`)}>#{ticket.ticket_id}</SpanLink></TableCell>
                                         <TableCell flex="3">{ticket.ticket_type.name}</TableCell>
                                         <TableCell mobileHide flex="1">{ticket.ticket_type.price} kr</TableCell>
-                                        <TableCell mobileHide flex="3">{ticket.owner.firstname} {ticket.owner.lastname}</TableCell>
+                                        <TableCell mobileHide flex="3">{formatPersonaliaName(ticket.owner.personalia)}</TableCell>
                                         <TableCell flex="3">{blocker ?? ""}</TableCell>
                                     </TableRow>
                                 )

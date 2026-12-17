@@ -4,6 +4,7 @@ import { Avatar } from "@phoenixlan/phoenix.js";
 import { PageLoading } from "../../components/pageLoading"
 import { DashboardContent, DashboardHeader, DashboardSubtitle, DashboardTitle, InnerContainer, InnerContainerMini, InnerContainerRow, InnerContainerTitleL, InnerContainerTitleS } from "../../components/dashboard";
 import { FormButton } from "../../components/form";
+import { formatPersonaliaName } from "../../utils/user";
 
 const S = {
     AvatarEntry: styled.div`
@@ -77,7 +78,7 @@ export const AvatarApproval = () => {
                                     <S.AvatarEntry key={avatar.uuid}>
                                         <S.AvatarImage src={avatar.urls.hd} />
                                         <InnerContainerMini>
-                                            <InnerContainerTitleL nopadding>{`${avatar.user.firstname} ${avatar.user.lastname}`}</InnerContainerTitleL>
+                                            <InnerContainerTitleL nopadding>{formatPersonaliaName(avatar.user.personalia)}</InnerContainerTitleL>
                                             <InnerContainerTitleS>{avatar.user.username}</InnerContainerTitleS>
                                         </InnerContainerMini>
                                         

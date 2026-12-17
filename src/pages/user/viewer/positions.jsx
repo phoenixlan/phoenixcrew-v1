@@ -5,7 +5,7 @@ import { Table, TableCell, TableHead, SelectableTableRow, IconContainer, TableRo
 import { PageLoading } from '../../../components/pageLoading';
 import { InnerContainer, InnerContainerTitle } from '../../../components/dashboard';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { position_mapping_to_string } from '../../../utils/user';
+import { formatPersonaliaName, position_mapping_to_string } from '../../../utils/user';
 import { faCircleCheck, faLock } from '@fortawesome/free-solid-svg-icons';
 import { EventBrandsContext } from '../../../contexts/eventBrands';
 
@@ -72,7 +72,7 @@ export const UserPositions = ({ inheritUser }) => {
     }
 
     const deletePosition = async (position, positionName) => {
-        if(window.confirm("Er du sikker på at du vil fjerne stillingen \"" + positionName + "\" fra " + user.firstname + " " + user.lastname + "?")) {
+        if(window.confirm("Er du sikker på at du vil fjerne stillingen \"" + positionName + "\" fra " + formatPersonaliaName(user.personalia) + "?")) {
             try {
                 await PositionMapping.deletePositionMapping(position.uuid);
                 reloadPositionList()
